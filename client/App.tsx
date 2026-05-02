@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import HomePage from "./pages/HomePage";
@@ -26,13 +27,24 @@ import PlaceholderPage from "./pages/PlaceholderPage";
 import { Toaster } from "./components/ui/sonner";
 import "./global.css";
 
+// Create a QueryClient instance for React Query
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      gcTime: 1000 * 60 * 10, // 10 minutes (formerly cacheTime)
+    },
+  },
+});
+
 function App() {
   return (
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-      <BrowserRouter>
-        <div className="min-h-screen bg-background flex flex-col">
-          <Header />
-          <main className="flex-1">
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+        <BrowserRouter>
+          <div className="min-h-screen bg-background flex flex-col">
+            <Header />
+            <main className="flex-1">
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/book" element={<BookingPage />} />
@@ -51,6 +63,7 @@ function App() {
               <Route path="/tasks/new" element={<TasksPage />} />
               <Route path="/tasks/list" element={<TasksPage />} />
               <Route path="/tasks/chat" element={<TasksPage />} />
+              <Route path="/tasks/reports" element={<TasksPage />} />
               <Route path="/reports/*" element={<ReportsPage />} />
               <Route path="/reports/tasks" element={<ReportsPage />} />
               <Route path="/reports/performance" element={<ReportsPage />} />
@@ -74,12 +87,13 @@ function App() {
               <Route path="/reviews" element={<ReviewsPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </main>
-          <Footer />
-          <Toaster />
-        </div>
+            </main>
+            <Footer />
+            <Toaster />
+          </div>
       </BrowserRouter>
     </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 

@@ -43,7 +43,32 @@ export default function ReportsTab({
         return []
       }
 
-      return data || []
+      // Fetch checklist and evidence counts for each report
+      const reportsWithCounts = await Promise.all(
+        (data || []).map(async (report) => {
+          const { data: checklistItems, error: checklistError } = await supabase
+            .from('report_checklist_items')
+            .select('id, is_checked')
+            .eq('report_id', report.id)
+
+          const { data: evidence, error: evidenceError } = await supabase
+            .from('report_evidence')
+            .select('id')
+            .eq('report_id', report.id)
+
+          const checkedItems = (checklistItems || []).filter(item => item.is_checked).length
+          const totalChecklist = (checklistItems || []).length
+
+          return {
+            ...report,
+            checklist_items_completed: checkedItems,
+            total_checklist_items: totalChecklist,
+            evidence_count: (evidence || []).length,
+          }
+        })
+      )
+
+      return reportsWithCounts
     },
     enabled: userRole === 'service_provider' && !!currentUserProfile,
   })
@@ -76,7 +101,28 @@ export default function ReportsTab({
         return []
       }
 
-      return data || []
+      // Fetch issue counts for each report
+      const reportsWithIssues = await Promise.all(
+        (data || []).map(async (report) => {
+          const { data: issues, error: issuesError } = await supabase
+            .from('task_issues')
+            .select('id, status')
+            .eq('report_id', report.id)
+
+          if (issuesError) {
+            console.error(`Error fetching issues for report ${report.id}:`, issuesError)
+            return { ...report, open_issues: 0 }
+          }
+
+          const openIssues = (issues || []).filter(
+            issue => issue.status === 'open' || issue.status === 'acknowledged' || issue.status === 'in_resolution'
+          ).length
+
+          return { ...report, open_issues: openIssues }
+        })
+      )
+
+      return reportsWithIssues
     },
     enabled: userRole === 'manager' && !!currentUser,
   })
