@@ -429,6 +429,7 @@ const TasksPage: React.FC = () => {
     if (tab === "new-task") navigate("/tasks/new");
     else if (tab === "todo-list") navigate("/tasks/list");
     else if (tab === "live-chat") navigate("/tasks/chat");
+    else if (tab === "reports") navigate("/tasks/reports");
   };
 
   const handleFormChange = (field: string, value: string) => {

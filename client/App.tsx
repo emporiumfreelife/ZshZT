@@ -51,6 +51,7 @@ function App() {
               <Route path="/tasks/new" element={<TasksPage />} />
               <Route path="/tasks/list" element={<TasksPage />} />
               <Route path="/tasks/chat" element={<TasksPage />} />
+              <Route path="/tasks/reports" element={<TasksPage />} />
               <Route path="/reports/*" element={<ReportsPage />} />
               <Route path="/reports/tasks" element={<ReportsPage />} />
               <Route path="/reports/performance" element={<ReportsPage />} />
